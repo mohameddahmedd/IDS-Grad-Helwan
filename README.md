@@ -1,336 +1,203 @@
-# 🛡️ HOLMES IDS — Hybrid Online Learning Model for Enhanced Security
-**Graduation Project — Faculty of Computers and Artificial Intelligence, Capital University (2025)**
+# HOLMES IDS
 
----
+Hybrid Online Learning Model for Enhanced Security.
 
-## 📌 Overview
+HOLMES IDS is a hybrid Intrusion Detection System that combines signature-based detection, anomaly-based machine learning detection, live packet capture, explainability, continual learning, and analytics in one web application.
 
-**HOLMES IDS** is a hybrid Intrusion Detection System that combines both anomaly-based and signature-based detection techniques to identify and prevent known and unknown cyber threats in real-time network traffic.
+## Main Features
 
-The system features a **modern React SPA frontend** powered by a **Flask JSON API backend**, real-time live capture with flow-based anomaly detection, TLS/HTTPS traffic analysis, SHAP/LIME model explainability, a continual learning pipeline for model improvement, and an analytics query builder for threat hunting.
+- Signature-based IDS using custom rules for known attack patterns.
+- Anomaly-based IDS using a trained stacking classifier and Isolation Forest.
+- Live capture with Scapy, selectable network interface, signature checks, and flow-based anomaly detection.
+- CSV upload for batch anomaly prediction.
+- PCAP upload for signature detection and optional TLS analysis through `tshark`.
+- SHAP/LIME explainability for anomaly alerts.
+- Continual learning dashboard for reviewing captured samples, relabeling, retraining, and model promotion.
+- Analytics query builder for alerts, logs, rules, users, and training data.
+- React + Vite frontend with Flask JSON API backend.
+- Authentication and role-based access control.
 
----
+## Fresh Clone Quick Start
 
-## 🚀 Features
+These steps are for a new user downloading the project from GitHub.
 
-### Core Detection
-- ✅ **Signature-Based Detection** — Custom rule engine matching packet payloads against known attack patterns (SQLi, XSS, XXE, Command Injection, WannaCry, etc.)
-- 🤖 **Anomaly-Based Detection** — Machine learning using Stacking Classifier (RF, DT, KNN, LR) + Isolation Forest for unknown attack detection
-- 📡 **Real-Time Live Capture** — Scapy `sniff()` with selectable network interface, per-packet signature matching, and flow-based anomaly detection every 10 seconds
-- ⏱️ **NTP-Synchronized Timestamps** — Accurate alert timing via NTP time synchronization
+### Requirements
 
-### Advanced Features
-- 🔐 **TLS/HTTPS Traffic Decryption** — Upload PCAP + SSLKEYLOGFILE for full HTTP decryption; TLS metadata extraction (SNI, JA3 fingerprints) without keylog
-- 🧠 **SHAP/LIME Explainability** — Per-alert explanations showing which features drove the anomaly detection, with interactive charts and a feature glossary
-- 🔄 **Continual Learning** — Store live capture flow features, admin relabeling, full model retraining with SMOTE balancing, evaluation gate (F1 ≥ 0.95, FPR ≤ 5%), model promotion/rollback
-- 🔍 **Analytics Query Builder** — GUI-based query builder supporting multi-table queries (alerts, logs, rules, users, training_data) with conditions, ordering, and detection patterns (brute-force, port scan, DoS spike)
+Install these first:
 
-### UI & Management
-- ⚛️ **React SPA Frontend** — Modern single-page application built with React 19 + Vite, Bootstrap 5.3 dark theme
-- 🔒 **Authentication & RBAC** — Cookie-session + CSRF protection with 4 roles (Admin, Signature Analyst, Anomaly Analyst, Live Operator)
-- 👥 **Admin Panel** — User creation, deletion, and role management
-- 🔍 **Alert Management** — Sortable tables, selective delete, and reset
-- 📊 **Dashboard** — Real-time alert visualization, logs, top source/target IPs
-- 📁 **PCAP Upload** — Analyze captured traffic files with signature detection + TLS analysis
-- 📂 **CSV Upload** — Batch anomaly prediction on flow feature datasets
-- 🏷️ **Retrain Dashboard** — Filter samples by label/source/date, pagination, human relabeling, retraining history
+- Python 3.10 recommended
+- Node.js 18 or newer
+- npm
+- Npcap on Windows, or libpcap on Linux, for live capture
+- Wireshark/tshark only if TLS decryption features are needed
 
----
+### 1. Clone The Repository
 
-## 🛠️ Technology Stack
-
-### Backend (Python)
-
-| Component          | Technology                   | Version  |
-|--------------------|------------------------------|----------|
-| Web Framework      | Flask                        | 3.1.0    |
-| Authentication     | Flask-Login + Werkzeug       | 0.6.3    |
-| ML Models          | scikit-learn (StackingClassifier + IsolationForest) | 1.6.1 |
-| Explainability     | SHAP, LIME                   | 0.46.0   |
-| Class Balancing    | imbalanced-learn (SMOTE)     | 0.12.4   |
-| Packet Processing  | Scapy                        | 2.6.1    |
-| TLS Decryption     | tshark (Wireshark CLI)       | External |
-| Time Sync          | ntplib                       | 0.4.0    |
-| Database           | SQLite (WAL mode)            | stdlib   |
-| Data Processing    | pandas, numpy                | 2.2.3, 2.1.3 |
-
-### Frontend (JavaScript)
-
-| Component          | Technology                   | Version  |
-|--------------------|------------------------------|----------|
-| Framework          | React                        | 19.1.0   |
-| Build Tool         | Vite                         | 7.3.1    |
-| Routing            | React Router DOM             | 7.13.1   |
-| CSS Framework      | Bootstrap (Dark Mode)        | 5.3.3    |
-| Icons              | Font Awesome                 | 6.5.0    |
-| Charts             | Chart.js                     | 4.4.7    |
-
-### Dataset
-| Item    | Detail |
-|---------|--------|
-| Dataset | CIC-IDS-2017 (cleaned, full week) |
-| Testing | pytest unit tests |
-
----
-
-## 📂 Project Structure
-
-```
-HOLMES_IDS/
-├── DB/                          # SQLite database (IDS.db)
-├── Models/                      # Pre-trained ML models
-│   ├── Models/                  # Stacking classifier + Isolation Forest
-│   ├── Scaler/                  # MinMax scaler
-│   ├── Label Encoder/           # Label encoder
-│   ├── Features_Order/          # Feature order manifest (20 features)
-│   ├── Dt/                      # Training dataset (CIC-IDS-2017)
-│   ├── candidate/               # Candidate models (after retraining)
-│   └── rollback/                # Rollback models (before promotion)
-│
-├── frontend/                    # React SPA (Vite)
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── client.js        # API client (fetch wrapper + CSRF)
-│   │   ├── components/
-│   │   │   ├── AlertsTable.jsx  # Sortable alerts table
-│   │   │   ├── FlashMessages.jsx# Flash message system
-│   │   │   ├── Footer.jsx       # Page footer
-│   │   │   ├── Layout.jsx       # Main layout (Navbar + Footer)
-│   │   │   ├── Navbar.jsx       # Navigation bar
-│   │   │   └── ProtectedRoute.jsx # Role-based route guard
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx  # Authentication state (React Context)
-│   │   ├── pages/
-│   │   │   ├── LoginPage.jsx    # Login form
-│   │   │   ├── SignaturePage.jsx# Signature IDS dashboard
-│   │   │   ├── AnomalyPage.jsx  # Anomaly IDS dashboard
-│   │   │   ├── LiveCapturePage.jsx # Live capture + alert management
-│   │   │   ├── PcapUploadPage.jsx  # PCAP upload + TLS analysis
-│   │   │   ├── CsvUploadPage.jsx   # CSV upload for anomaly detection
-│   │   │   ├── RulesPage.jsx    # Signature rules viewer
-│   │   │   ├── AdminPage.jsx    # User management panel
-│   │   │   ├── ExplainPage.jsx  # SHAP/LIME explanations
-│   │   │   ├── RetrainPage.jsx  # Continual learning dashboard
-│   │   │   └── AnalyticsPage.jsx# Analytics query builder
-│   │   ├── styles/              # CSS stylesheets
-│   │   ├── App.jsx              # Root component + routing
-│   │   └── main.jsx             # Entry point
-│   ├── package.json
-│   └── vite.config.js           # Vite config (API proxy → Flask :8000)
-│
-├── uploads/                     # Uploaded PCAP/CSV files
-├── tests/                       # pytest test suite
-│
-├── UI.py                        # Flask entry point (loads models, starts server)
-├── api_auth.py                  # JSON API — authentication (CSRF, login, logout)
-├── api_routes.py                # JSON API — all feature endpoints
-├── app_state.py                 # Shared global state (models, rules, config)
-├── auth.py                      # Authentication & RBAC (4 roles)
-├── analytics.py                 # Analytics query builder engine
-│
-├── packet.py                    # Scapy packet parsing & normalization
-├── flow.py                      # Flow grouping & feature extraction (20 features)
-├── rule.py                      # Signature rule class & matching engine
-├── match_rule.py                # Standalone rule matcher
-├── RuleProcessor.py             # Rule file parser & DB loader
-├── signature_IDS.py             # Signature-based detection engine
-├── anomaly_IDS.py               # Anomaly-based detection (ML)
-├── live_capture.py              # Real-time capture (3 daemon threads)
-│
-├── explainability.py            # SHAP/LIME alert explanations
-├── continual_learning.py        # Model retraining pipeline
-├── tls_decrypt.py               # TLS decryption & metadata extraction
-├── ntp_time.py                  # NTP time synchronization
-│
-├── alert.py                     # Alert data model
-├── log.py                       # Log data model
-├── alert_analyzer.py            # Alert statistics (top IPs)
-├── DB.py                        # Database connection & table management
-├── evaluate_anomaly.py          # Model evaluation script
-│
-└── requirements.txt             # Python dependencies
-```
-
----
-
-## 🔧 Installation & Running
-
-### Prerequisites
-- **Python 3.10+**
-- **Node.js 18+** and **npm** (for the React frontend)
-- [Npcap](https://npcap.com/) (Windows) or libpcap (Linux) for live capture
-- [Wireshark / tshark](https://www.wireshark.org/) (optional, for TLS decryption)
-
-### 1. Backend Setup
-
-```bash
+```powershell
 git clone https://github.com/mohameddahmedd/IDS-Grad-Helwan.git
 cd IDS-Grad-Helwan
+```
 
-# Create virtual environment
+### 2. Create And Activate Python Virtual Environment
+
+```powershell
 python -m venv .venv
+.\.venv\Scripts\activate
+```
 
-# Activate (Windows)
-.venv\Scripts\activate
+If PowerShell blocks activation, run:
 
-# Activate (Linux/Mac)
-source .venv/bin/activate
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+.\.venv\Scripts\activate
+```
 
-# Install Python dependencies
+### 3. Install Backend Requirements
+
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
-# Start the backend (port 8000)
+### 4. Start The Backend
+
+```powershell
 python UI.py
 ```
 
-### 2. Frontend Setup
+The backend runs on:
 
-```bash
-cd frontend
+```text
+http://127.0.0.1:8000
+```
 
-# Install Node.js dependencies
+On first startup, the app creates `DB/IDS.db`, creates all required tables, and creates the default admin account.
+
+Default login:
+
+```text
+username: admin
+password: admin
+```
+
+### 5. Start The Frontend
+
+Open a second terminal:
+
+```powershell
+cd IDS-Grad-Helwan\frontend
 npm install
-
-# Start the dev server (port 5174)
 npm run dev
 ```
 
-### 3. Open in Browser
+Open the Vite URL shown in the terminal. The project is configured to use:
 
-- **Development:** http://localhost:5174 (Vite dev server - proxies API to Flask)
-- **Default login:** `admin` / `admin`
-
-> **Note:** Both the backend (`python UI.py`) and frontend (`npm run dev`) must be running simultaneously during development. The Vite dev server automatically proxies `/api/*` requests to Flask on port 8000.
-
-### Production Build (optional)
-
-```bash
-cd frontend
-npm run build
-# Output: frontend/dist/ — serve via Flask or Nginx
+```text
+http://127.0.0.1:5174
 ```
 
-> On Linux, live capture may require `sudo`. On Windows, run as Administrator if Npcap requires it.
+The frontend proxies `/api/*` requests to the Flask backend on port `8000`, so both backend and frontend must be running at the same time.
 
----
+## Running Without A Virtual Environment
 
-## 🔒 Authentication & Roles
+It is possible, but not recommended:
 
-| Role                  | Access |
-|-----------------------|--------|
-| **Admin**             | All pages + User management + Retrain + Analytics |
-| **Signature Analyst** | Signature IDS, PCAP upload, Rules, Analytics |
-| **Anomaly Analyst**   | Anomaly IDS, CSV upload, Explainability, Analytics |
-| **Live Operator**     | Live Capture + Alert management |
-
-Admins can create, delete, and change roles for users from the **Admin Panel**.
-
----
-
-## 🌐 API Endpoints
-
-### Authentication (`/api/auth`)
-
-| Method | Endpoint            | Auth | Description              |
-|--------|---------------------|------|--------------------------|
-| GET    | `/api/auth/csrf`    | No   | Get CSRF token           |
-| GET    | `/api/auth/me`      | No   | Check current session    |
-| POST   | `/api/auth/login`   | No   | Login (JSON body)        |
-| POST   | `/api/auth/logout`  | CSRF | Logout                   |
-
-### Features (`/api`)
-
-| Method | Endpoint                       | Roles                          | Description                   |
-|--------|--------------------------------|--------------------------------|-------------------------------|
-| GET    | `/api/signature/dashboard`     | admin, signature_analyst       | Signature alerts + rules      |
-| GET    | `/api/anomaly/dashboard`       | admin, anomaly_analyst         | Anomaly alerts + stats        |
-| POST   | `/api/uploads/csv`             | admin, anomaly_analyst         | Upload CSV for anomaly detection |
-| POST   | `/api/uploads/pcap`            | admin, signature_analyst       | Upload PCAP for signature detection |
-| GET    | `/api/rules`                   | admin, signature_analyst       | List all rules                |
-| GET    | `/api/live/status`             | all authenticated              | Live capture status + alerts  |
-| POST   | `/api/live/start`              | admin, live_operator           | Start capture                 |
-| POST   | `/api/live/stop`               | admin, live_operator           | Stop capture                  |
-| POST   | `/api/live/clear`              | admin, live_operator           | Clear all alerts              |
-| POST   | `/api/live/delete`             | admin, live_operator           | Delete selected alerts        |
-| GET    | `/api/admin/users`             | admin                          | List users + roles            |
-| POST   | `/api/admin/users`             | admin                          | Create user                   |
-| DELETE | `/api/admin/users/:id`         | admin                          | Delete user                   |
-| PUT    | `/api/admin/users/:id/role`    | admin                          | Update user role              |
-| GET    | `/api/explain/:alert_id`       | admin, anomaly_analyst         | SHAP + LIME explanation       |
-| GET    | `/api/retrain/dashboard`       | admin                          | Training stats + history      |
-| POST   | `/api/retrain/start`           | admin                          | Start retraining              |
-| POST   | `/api/retrain/label`           | admin                          | Label training sample         |
-| POST   | `/api/analytics/query`         | admin, sig/anomaly analyst     | Execute analytics query       |
-
----
-
-## 🔐 TLS/HTTPS Decryption
-
-HOLMES IDS can analyze encrypted TLS/HTTPS traffic in two ways:
-
-1. **Full Decryption** — Upload a PCAP with the corresponding `SSLKEYLOGFILE` to decrypt and inspect HTTP requests within TLS sessions.
-2. **Metadata Extraction** — Without a keylog, the system extracts SNI (Server Name Indication) and JA3 fingerprints from TLS handshakes.
-
-To capture TLS keys, set the `SSLKEYLOGFILE` environment variable before browsing:
-```bash
-# Windows
-set SSLKEYLOGFILE=C:\sslkeys.log
-
-# Linux/Mac
-export SSLKEYLOGFILE=~/sslkeys.log
+```powershell
+pip install -r requirements.txt
+python UI.py
 ```
 
----
+Using a virtual environment is safer because this project depends on specific versions of Flask, scikit-learn, CatBoost, SHAP, LIME, Scapy, pandas, and NumPy.
 
-## 🧠 Explainability (SHAP/LIME)
+## Project Structure
 
-Each anomaly alert has an **Explain** button that generates:
-- **SHAP** waterfall chart showing feature contributions (TreeExplainer / KernelExplainer)
-- **LIME** local explanation with feature weights
-- **Feature Glossary** explaining what each of the 20 network flow features means
-
----
-
-## 🔄 Continual Learning
-
-The system supports ongoing model improvement:
-1. **Data Collection** — Live capture stores flow features automatically in batches of 50
-2. **Admin Relabeling** — Human-verified labels stored separately from model predictions
-3. **Filter & Select** — Filter samples by label, source, date range, labeled status
-4. **Retraining** — Full model retrain using original CIC-IDS-2017 + human-labeled data, with SMOTE balancing
-5. **Evaluation Gate** — Candidate models must pass F1 ≥ 0.95 and FPR ≤ 5% for promotion
-6. **Rollback** — Previous model preserved for rollback if needed
-
----
-
-## 🔍 Analytics Query Builder
-
-The analytics page provides a GUI query builder that supports:
-- **Multi-table queries** — alerts, logs, rules, users, training_data
-- **Conditions** — Column-based filtering with operators (=, !=, >, <, >=, <=, LIKE, IN)
-- **Ordering** — Sort by any column, ASC or DESC
-- **Detection patterns** — Brute-force detection, port scan detection, DoS spike detection
-- **Parameterized queries** — All queries use parameterized SQL to prevent injection
-
----
-
-## 🧪 Running Tests
-
-```bash
-pip install pytest
-python -m pytest tests/ -v
+```text
+IDS-Grad-Helwan/
+├── DB/                         # Runtime SQLite database folder
+├── Models/                     # Trained models, scaler, encoders, feature order, datasets
+│   ├── Models/                 # tst1_stk_classifier.joblib, isolation_forest.joblib, dnn model
+│   ├── Scaler/                 # MinMax scaler
+│   ├── Label Encoder/          # Label encoders
+│   ├── Features_Order/         # Feature order used by the ML pipeline
+│   ├── Dt/                     # CIC-IDS-2017 dataset files used by evaluation/retraining
+│   ├── ML/                     # Additional model/training files
+│   └── test/                   # Small test/evaluation CSV files
+├── frontend/                   # React + Vite frontend
+│   ├── src/api/                # API client
+│   ├── src/components/         # Shared UI components
+│   ├── src/context/            # Authentication context
+│   ├── src/pages/              # Main application pages
+│   └── vite.config.js          # Dev server and API proxy config
+├── tests/                      # pytest test suite
+├── UI.py                       # Flask backend entry point
+├── api_auth.py                 # Auth API routes
+├── api_routes.py               # Main JSON API routes
+├── app_state.py                # Shared app paths, model state, runtime state
+├── DB.py                       # SQLite connection and table creation
+├── auth.py                     # Users, roles, password hashing, access control
+├── signature_IDS.py            # Signature detection engine
+├── anomaly_IDS.py              # ML anomaly detection engine
+├── live_capture.py             # Live packet capture and detection loop
+├── flow.py                     # Flow feature extraction
+├── packet.py                   # Packet parsing and normalization
+├── rule.py                     # Signature rule object and matching logic
+├── RuleProcessor.py            # Rule loading/parsing helper
+├── explainability.py           # SHAP/LIME alert explanations
+├── continual_learning.py       # Relabeling, retraining, promotion, rollback
+├── analytics.py                # Analytics query builder engine
+├── tls_decrypt.py              # TLS metadata/decryption helper using tshark
+├── requirements.txt            # Python dependencies
+└── start_backend.bat           # Windows backend launcher
 ```
 
-Tests cover: packet parsing, rule matching, flow extraction, alerting, and database operations.
+## Backend Data Flow
 
----
+1. `UI.py` starts Flask, loads the trained models, scaler, label encoder, and feature order.
+2. `DB.py` opens `DB/IDS.db` and creates missing tables.
+3. `auth.py` creates the default `admin/admin` user if no users exist.
+4. The React frontend calls Flask through `/api/*`.
+5. Signature detection uses `signature_IDS.py`, `rule.py`, and `packet.py`.
+6. Anomaly detection uses `anomaly_IDS.py`, `flow.py`, the scaler, the Isolation Forest, the stacking classifier, and the label encoder.
+7. Live capture uses `live_capture.py` to sniff packets, build flows, run signature checks, run anomaly checks, and store alerts/logs in SQLite.
+8. Explainability uses `explainability.py` to generate SHAP/LIME details for stored anomaly alert features.
+9. Continual learning uses `continual_learning.py` to store flow samples, accept human labels, retrain candidate models, evaluate them, and promote/rollback models.
 
-## 📄 License
+## Database
 
-This project is for academic use. Feel free to fork and build on it, giving credit where it's due.
+The SQLite database file is not committed to GitHub:
 
----
+```text
+DB/IDS.db
+```
 
-## Contact
+It is generated locally on first backend startup. The following runtime tables are created automatically:
 
-- GitHub: [mohameddahmedd](https://github.com/mohameddahmedd)
+- `rules`
+- `logs`
+- `alerts`
+- `users`
+- `alert_features`
+- `training_data`
+- `retrain_jobs`
+
+## Default Ports
+
+```text
+Backend:  http://127.0.0.1:8000
+Frontend: http://127.0.0.1:5174
+```
+
+## Running Tests
+
+Activate the virtual environment first, then run:
+
+```powershell
+python -m pytest tests -v
+```
+
+## Notes
+
+- Live capture may require Administrator privileges on Windows.
+- Install Npcap on Windows before using live capture.
+- TLS decryption requires Wireshark/tshark to be installed and available on the system.
+- The local database, uploaded files, logs, virtual environment, frontend build output, and generated model outputs are intentionally ignored by Git.

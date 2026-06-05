@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime database files
+DB/*.db
+DB/*.db-shm
+DB/*.db-wal
+
+# Runtime uploads and logs
+uploads/
+*.log
+*.err.log
+*.out.log
+.env
+.env.*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+node_modules/
+dist/
+build/
+
+# Local generated inventories / archives
+files.txt
+structure.txt
+*.zip
+
+# Generated model/test artifacts
+Models/test/features.csv
+Models/test/features_scaled.csv
+Models/test/first_x_10_row_df_1.csv
+Models/test/first_y_10_row_df_1.csv
+Models/catboost_info/
+presentation_assets/output/
+out/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
